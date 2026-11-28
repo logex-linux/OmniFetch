@@ -9,7 +9,8 @@ OmniFetch 是视频、音频和图集的多端下载工具（支持 macOS SwiftU
 | 平台 | 下载文件 | 中文说明 |
 |---|---|---|
 | **macOS 14+** | [OmniFetch-1.0.0-universal.dmg](https://github.com/logex-linux/OmniFetch/releases/download/v1.0.0/OmniFetch-1.0.0-universal.dmg) | macOS 通用磁盘镜像安装包（Apple Silicon + Intel 芯片均支持，打开拖入「应用程序」即可） |
-| **Windows 10/11 (x64)** | [OmniFetch-1.0.0-windows-x64.exe](https://github.com/logex-linux/OmniFetch/releases/download/v1.0.0/OmniFetch-1.0.0-windows-x64.exe) | Windows 64 位独立可执行程序（Qt 6 桌面版，无需安装 Python，双击直接运行） |
+| **Windows 10/11 (x64) 单文件版** | [OmniFetch-1.0.0-windows-x64.exe](https://github.com/logex-linux/OmniFetch/releases/download/v1.0.0/OmniFetch-1.0.0-windows-x64.exe) | Windows 64 位独立可执行程序（Qt 6 桌面版，无需安装 Python，双击直接运行） |
+| **Windows 10/11 (x64) 绿色便携版** | [OmniFetch-1.0.0-windows-x64-portable.zip](https://github.com/logex-linux/OmniFetch/releases/download/v1.0.0/OmniFetch-1.0.0-windows-x64-portable.zip) | 免临时释放目录版（如遇杀软拦截单文件临时解压，解压后双击 `OmniFetch.exe` 秒开） |
 | **校验文件** | [SHA256SUMS.txt](https://github.com/logex-linux/OmniFetch/releases/download/v1.0.0/SHA256SUMS.txt) / [SHA256SUMS-windows.txt](https://github.com/logex-linux/OmniFetch/releases/download/v1.0.0/SHA256SUMS-windows.txt) | macOS 与 Windows 安装包的 SHA-256 完整性校验码 |
 
 > 首次打开提示：macOS 版为 ad-hoc 签名，如遇系统拦截请右键「打开」或执行 `xattr -dr com.apple.quarantine /Applications/OmniFetch.app`；Windows 版未做商业代码签名，SmartScreen 提示时点击「更多信息 → 仍要运行」即可。

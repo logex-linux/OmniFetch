@@ -49,36 +49,69 @@ jobs:
           echo "tag=$tag" >> $env:GITHUB_OUTPUT
           echo "version=$version" >> $env:GITHUB_OUTPUT
 
-      - name: Build single-file OmniFetch.exe
+      - name: Build single-file .exe and portable .zip
         shell: pwsh
         working-directory: windows
         run: |
           pyinstaller --clean --noconfirm OmniFetch.spec
-          $outExe = "dist\OmniFetch-${{ steps.ver.outputs.version }}-windows-x64.exe"
+          $ver = "${{ steps.ver.outputs.version }}"
+          $outExe = "dist\OmniFetch-$ver-windows-x64.exe"
+          $outZip = "dist\OmniFetch-$ver-windows-x64-portable.zip"
           Copy-Item "dist\OmniFetch.exe" $outExe -Force
-          $hash = (Get-FileHash $outExe -Algorithm SHA256).Hash.ToLower()
-          "$hash  OmniFetch-${{ steps.ver.outputs.version }}-windows-x64.exe" | Out-File -Encoding ascii "dist\SHA256SUMS-windows.txt"
-          Get-Item $outExe | Format-List Name, Length
+          Compress-Archive -Path "dist\OmniFetch-portable\*" -DestinationPath $outZip -Force
+
+          # Verify opengl32sw.dll is completely gone
+          $leftover = Get-ChildItem "dist\OmniFetch-portable" -Recurse -Filter "opengl32sw.dll"
+          if ($leftover) {
+            throw "Unexpected opengl32sw.dll still present!"
+          }
+
+          $hExe = (Get-FileHash $outExe -Algorithm SHA256).Hash.ToLower()
+          $hZip = (Get-FileHash $outZip -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$hExe  OmniFetch-$ver-windows-x64.exe",
+            "$hZip  OmniFetch-$ver-windows-x64-portable.zip"
+          ) | Out-File -Encoding ascii "dist\SHA256SUMS-windows.txt"
+
+          Get-Item $outExe, $outZip | Format-List Name, Length
+
+      - name: Smoke-test extracted .exe and portable build on Windows
+        shell: pwsh
+        working-directory: windows
+        run: |
+          $ver = "${{ steps.ver.outputs.version }}"
+          Write-Host "==> Smoke-testing single-file .exe"
+          $p1 = Start-Process -FilePath ".\dist\OmniFetch-$ver-windows-x64.exe" -ArgumentList "--smoke-test" -Wait -PassThru
+          if ($p1.ExitCode -ne 0) { throw "Single-file .exe smoke test failed with exit code $($p1.ExitCode)" }
+          Write-Host "Single-file .exe smoke test PASSED (exit 0)"
+
+          Write-Host "==> Smoke-testing portable build"
+          $p2 = Start-Process -FilePath ".\dist\OmniFetch-portable\OmniFetch.exe" -ArgumentList "--smoke-test" -Wait -PassThru
+          if ($p2.ExitCode -ne 0) { throw "Portable .exe smoke test failed with exit code $($p2.ExitCode)" }
+          Write-Host "Portable .exe smoke test PASSED (exit 0)"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OmniFetch-windows-x64-exe
+          name: OmniFetch-windows-x64
           path: |
             windows/dist/OmniFetch-*-windows-x64.exe
+            windows/dist/OmniFetch-*-windows-x64-portable.zip
             windows/dist/SHA256SUMS-windows.txt
 
-      - name: Attach .exe to GitHub Release
+      - name: Attach Windows builds to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
           $tag = "${{ steps.ver.outputs.tag }}"
-          $exe = "windows/dist/OmniFetch-${{ steps.ver.outputs.version }}-windows-x64.exe"
+          $ver = "${{ steps.ver.outputs.version }}"
+          $exe = "windows/dist/OmniFetch-$ver-windows-x64.exe"
+          $zip = "windows/dist/OmniFetch-$ver-windows-x64-portable.zip"
           $sha = "windows/dist/SHA256SUMS-windows.txt"
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag $exe $sha --clobber
+            gh release upload $tag $exe $zip $sha --clobber
           } else {
-            gh release create $tag $exe $sha --title "OmniFetch ${{ steps.ver.outputs.version }}" --notes "Windows x64 Qt 6 standalone executable."
+            gh release create $tag $exe $zip $sha --title "OmniFetch $ver" --notes "Windows x64 Qt 6 standalone executable & portable zip."
           }

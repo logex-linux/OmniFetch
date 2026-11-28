@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
@@ -18,6 +18,8 @@ def _resource_path(relative: str) -> Path:
 
 
 def main() -> int:
+    smoke_test = "--smoke-test" in sys.argv
+
     # Ensure crisp Windows Per-Monitor High-DPI rendering
     if os.name == "nt":
         try:
@@ -42,6 +44,12 @@ def main() -> int:
     manager = DownloadManager()
     window = MainWindow(manager, app_icon=app_icon)
     window.show()
+
+    if smoke_test:
+        if not icon_path.exists():
+            return 2
+        QTimer.singleShot(250, app.quit)
+
     return app.exec()
 
 
